@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0e2347"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="РУСЬ Trainer">
+<title>РУСЬ | TRAINER</title>
+<style>
+:root{--bg:#f1f3f7;--sf:#fff;--tx:#1d2330;--mu:#6b7385;--nv:#0e2347;--nv2:#1c3a73;--ok:#1f9d55;--bad:#d64545;--wa:#d98a1b;--bd:#dfe3ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10141c;--sf:#1b212c;--tx:#e8ebf2;--mu:#98a1b5;--bd:#2c3442;--nv:#0a1a38}}
+:root[data-theme=dark]{--bg:#10141c;--sf:#1b212c;--tx:#e8ebf2;--mu:#98a1b5;--bd:#2c3442;--nv:#0a1a38}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif}
+body{padding-bottom:84px;max-width:640px;margin:0 auto;overflow-x:hidden}
+header{background:var(--nv);color:#fff;padding:16px 16px 14px;position:sticky;top:0;z-index:5}
+header b{font-size:20px;letter-spacing:.5px}header small{display:block;opacity:.7;font-size:13px}
+main{padding:14px}h2{font-size:18px;margin:18px 0 8px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.n{font-size:22px;font-weight:700}.mu{color:var(--mu);font-size:13px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+button,select,input,textarea{font:inherit;color:var(--tx)}
+.b{background:var(--nv2);color:#fff;border:0;border-radius:10px;padding:12px 14px;min-height:46px;font-weight:600}
+.b.s{background:var(--sf);color:var(--tx);border:1px solid var(--bd)}.b.r{background:var(--bad)}.b.w{width:100%}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--sf);margin-bottom:8px}
+label{font-size:13px;color:var(--mu);display:block;margin-bottom:2px}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:640px;margin:0 auto;background:var(--sf);border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:11px;color:var(--mu)}nav button i{display:block;font-style:normal;font-size:21px}nav .on{color:var(--nv2);font-weight:700}
+.m{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:flex-end}.m>div{background:var(--bg);width:100%;max-width:640px;margin:0 auto;max-height:92%;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+.st{display:flex;gap:4px;margin-top:8px}.st button{flex:1;border:1px solid var(--bd);background:var(--sf);border-radius:9px;min-height:44px;font-size:12px;padding:2px}
+.st .a1{background:var(--ok);color:#fff}.st .a2{background:var(--bad);color:#fff}.st .a3{background:var(--wa);color:#fff}.st .a4{background:#b9a21b;color:#fff}.st .a5{background:var(--nv2);color:#fff}
+.bar{height:10px;background:var(--bd);border-radius:5px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--nv2)}
+.tag{font-size:11px;padding:2px 7px;border-radius:9px;background:var(--bd)}.demo{background:#d98a1b33}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.chips label{display:flex;gap:6px;align-items:center;color:var(--tx);font-size:15px;border:1px solid var(--bd);border-radius:9px;padding:8px;margin:0}.chips input{width:auto;margin:0}
+</style></head><body>
+<header><b id="hn">РУСЬ | TRAINER</b><small id="hd"></small></header>
+<main id="v"></main>
+<nav id="nv"></nav>
+<script>
+const TZ='Asia/Yekaterinburg',DN=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],AS=[['','—'],['a1','Был'],['a2','Нет'],['a3','Ув.'],['a4','Опоз.'],['a5','Отраб.']];
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Intl.DateTimeFormat('sv',{timeZone:TZ}).format(new Date());
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let S={club:'РУСЬ',cur:'₽',price:4000,theme:'auto',pin:null,groups:[],students:[],att:{},pays:[],log:[],cancel:{},demo:false,init:false};
+let tab='home',db,ui={gid:'',date:today(),month:today().slice(0,7),debt:false,q:'',stab:'list'};
+const open=()=>new Promise((r,j)=>{const q=indexedDB.open('rus-trainer',1);q.onupgradeneeded=()=>q.result.createObjectStore('d');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+async function load(){try{db=await open();const v=await new Promise(r=>{const q=db.transaction('d').objectStore('d').get('db');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)});if(v)S={...S,...v}}catch(e){}}
+let t;function save(){clearTimeout(t);t=setTimeout(()=>{try{db.transaction('d','readwrite').objectStore('d').put(JSON.parse(JSON.stringify(S)),'db')}catch(e){}},50)}
+function log(m){S.log.unshift({t:new Date().toISOString(),m});S.log=S.log.slice(0,200)}
+const money=n=>(Math.round(n)||0).toLocaleString('ru-RU')+' '+S.cur;
+const fd=d=>d?d.split('-').reverse().join('.'):'';
+const MN=m=>{const[y,mo]=m.split('-');return['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'][+mo-1]+' '+y};
+const age=d=>{if(!d)return'';const a=new Date(d),n=new Date(today());let x=n.getFullYear()-a.getFullYear();if(n<new Date(n.getFullYear(),a.getMonth(),a.getDate()))x--;return x};
+const G=id=>S.groups.find(g=>g.id==id),ST=id=>S.students.find(s=>s.id==id);
+const fio=s=>[s.ln,s.fn,s.mn].filter(Boolean).join(' ');
+const sg=s=>(s.gids||[]).map(G).filter(Boolean);
+function due(s,m){if(s.frozen||s.status!='active'||m<(s.start||'0000').slice(0,7))return 0;return Math.max(0,sg(s).filter(g=>g.status!='archive').reduce((a,g)=>a+(+g.price||0),0)-(+s.disc||0))}
+const paid=(s,m)=>S.pays.filter(p=>p.sid==s.id&&p.period==m).reduce((a,p)=>a+p.amount,0);
+function months(s){const r=[],e=today().slice(0,7);let m=(s.start||e).slice(0,7);while(m<=e&&r.length<60){r.push(m);let[y,mo]=m.split('-').map(Number);mo++;if(mo>12){mo=1;y++}m=y+'-'+String(mo).padStart(2,'0')}return r}
+const debt=s=>months(s).reduce((a,m)=>a+Math.max(0,due(s,m)-paid(s,m)),0);
+function attPct(s,from,to){let p=0,t=0;for(const k in S.att){const[sid,gid,d]=k.split('|');if(sid!=s.id||(from&&d<from)||(to&&d>to))continue;const v=S.att[k].s;if(!v)continue;if(v==3)continue;t++;if(v==1||v==4||v==5)p++}return t?Math.round(100*p/t):null}
+function modal(h){const m=document.createElement('div');m.className='m';m.innerHTML='<div>'+h+'</div>';m.onclick=e=>{if(e.target==m)m.remove()};document.body.appendChild(m);return m}
+function form(title,fields,obj,cb){const h=fields.map(f=>{const v=obj[f.k]??f.d??'';let i;
+if(f.t=='sel')i=`<select id="f_${f.k}">${f.o.map(o=>`<option value="${o[0]}" ${o[0]==v?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+else if(f.t=='multi')i=`<div class="chips" id="f_${f.k}">${f.o.map(o=>`<label><input type="checkbox" value="${o[0]}" ${(v||[]).map(String).includes(String(o[0]))?'checked':''}>${esc(o[1])}</label>`).join('')}</div>`;
+else if(f.t=='area')i=`<textarea id="f_${f.k}" rows="3">${esc(v)}</textarea>`;
+else if(f.t=='chk')i=`<div class="chips"><label><input type="checkbox" id="f_${f.k}" ${v?'checked':''}>${esc(f.l)}</label></div>`;
+else i=`<input id="f_${f.k}" type="${f.t||'text'}" value="${esc(v)}" ${f.t=='number'?'inputmode="decimal"':''}>`;
+return(f.t=='chk'?'':`<label>${esc(f.l)}</label>`)+i}).join('');
+const m=modal(`<h2 style="margin-top:0">${esc(title)}</h2>${h}<div class="g"><button class="b s" id="fc">Отмена</button><button class="b" id="fs">Сохранить</button></div>`);
+m.querySelector('#fc').onclick=()=>m.remove();
+m.querySelector('#fs').onclick=()=>{const o={};for(const f of fields){const e=m.querySelector('#f_'+f.k);o[f.k]=f.t=='multi'?[...e.querySelectorAll('input:checked')].map(x=>x.value):f.t=='chk'?e.checked:f.t=='number'?(e.value===''?0:+e.value):e.value.trim()}
+const er=cb(o);if(er)return alert(er);m.remove();save();render()}}
+function ask(t,fn){const m=modal(`<p>${esc(t)}</p><div class="g"><button class="b s" id="n">Отмена</button><button class="b r" id="y">Подтвердить</button></div>`);m.querySelector('#n').onclick=()=>m.remove();m.querySelector('#y').onclick=()=>{m.remove();fn();save();render()}}
+const dayOpts=DN.map((n,i)=>[i,n]);
+function gForm(id){const g=id?G(id):{status:'active',price:S.price,days:[1,3],t1:'18:00',t2:'19:30',dur:1};form(id?'Группа':'Новая группа',[
+{k:'name',l:'Название'},{k:'age',l:'Возрастная категория'},{k:'sport',l:'Вид спорта',d:'Кикбоксинг'},{k:'branch',l:'Филиал'},{k:'coach',l:'Тренер'},
+{k:'days',l:'Дни',t:'multi',o:dayOpts},{k:'t1',l:'Начало',t:'time'},{k:'t2',l:'Окончание',t:'time'},{k:'price',l:'Стоимость абонемента',t:'number'},
+{k:'dur',l:'Длительность абонемента (мес.)',t:'number'},{k:'wk',l:'Тренировок в неделю',t:'number'},{k:'desc',l:'Описание',t:'area'},
+{k:'status',l:'Статус',t:'sel',o:[['active','Активна'],['archive','Архив']]}],g,o=>{if(!o.name)return'Укажите название';o.days=o.days.map(Number);
+if(id){Object.assign(g,o);log('Группа изменена: '+o.name)}else{S.groups.push({id:uid(),...o});log('Группа создана: '+o.name)}})}
+function sForm(id){const s=id?ST(id):{status:'active',start:today(),gids:[]};const old=[...(s.gids||[])];form(id?'Спортсмен':'Новый спортсмен',[
+{k:'ln',l:'Фамилия'},{k:'fn',l:'Имя'},{k:'mn',l:'Отчество'},{k:'bd',l:'Дата рождения',t:'date'},{k:'sex',l:'Пол',t:'sel',o:[['','—'],['м','Мужской'],['ж','Женский']]},
+{k:'pn',l:'Родитель (ФИО)'},{k:'pp',l:'Телефон родителя',t:'tel'},{k:'gids',l:'Группы',t:'multi',o:S.groups.filter(g=>g.status!='archive').map(g=>[g.id,g.name])},
+{k:'start',l:'Начало занятий',t:'date'},{k:'trial',l:'Дата пробной',t:'date'},{k:'src',l:'Источник привлечения'},{k:'disc',l:'Скидка/льгота (сумма в месяц)',t:'number'},
+{k:'frozen',l:'Абонемент заморожен',t:'chk'},{k:'status',l:'Статус',t:'sel',o:[['active','Активный'],['paused','Приостановлен'],['archive','Архив']]},
+{k:'feat',l:'Индивидуальные особенности',t:'area'},{k:'note',l:'Заметки тренера',t:'area'}],s,o=>{if(!o.ln&&!o.fn)return'Укажите фамилию или имя';
+if(id){Object.assign(s,o)}else{Object.assign(s,{id:uid()},o);S.students.push(s)}
+if(JSON.stringify(old.slice().sort())!=JSON.stringify(o.gids.slice().sort())){(s.hist=s.hist||[]).push({d:today(),from:old.map(x=>G(x)?.name).join(', ')||'—',to:o.gids.map(x=>G(x)?.name).join(', ')||'—'})}
+log('Спортсмен: '+fio(s))})}
+function pForm(sid,pid){const p=pid?S.pays.find(x=>x.id==pid):{date:today(),period:ui.month,sid};const sel=ST(p.sid||sid);
+form(pid?'Платёж':'Оплата',[{k:'sid',l:'Спортсмен',t:'sel',o:S.students.filter(s=>s.status!='archive').map(s=>[s.id,fio(s)])},{k:'period',l:'Расчётный месяц',t:'month'},
+{k:'amount',l:'Сумма (отрицательная — возврат)',t:'number'},{k:'date',l:'Дата оплаты',t:'date'},{k:'method',l:'Способ',t:'sel',o:[['Наличные','Наличные'],['Перевод','Перевод'],['Карта','Карта']]},{k:'comment',l:'Комментарий'}],
+{...p,sid:p.sid||sid,amount:p.amount??(sel?Math.max(0,due(sel,p.period)-paid(sel,p.period)):0)},o=>{if(!o.amount)return'Укажите сумму';if(!o.period)return'Укажите месяц';
+if(pid)Object.assign(p,o);else S.pays.push({id:uid(),...o});log('Платёж '+o.amount+' '+fio(ST(o.sid)))})}
+/* views */
+function home(){const d=today(),wd=new Date(d+'T12:00').getDay(),tg=S.groups.filter(g=>g.status!='archive'&&(g.days||[]).includes(wd)&&!(S.cancel[g.id+'|'+d]));
+const act=S.students.filter(s=>s.status=='active'),m=today().slice(0,7);const inc=S.pays.filter(p=>p.period==m||p.date.slice(0,7)==m).filter(p=>p.date.slice(0,7)==m).reduce((a,p)=>a+p.amount,0);
+const dbt=act.reduce((a,s)=>a+debt(s),0),unp=act.filter(s=>debt(s)>0).length;
+return`<div class="g"><div class="card"><div class="mu">Группы</div><div class="n">${S.groups.filter(g=>g.status!='archive').length}</div></div><div class="card"><div class="mu">Спортсмены</div><div class="n">${act.length}</div></div>
+<div class="card"><div class="mu">Тренировок сегодня</div><div class="n">${tg.length}</div></div><div class="card"><div class="mu">Должников</div><div class="n ${unp?'bad':''}">${unp}</div></div>
+<div class="card"><div class="mu">Оплаты за месяц</div><div class="n ok">${money(inc)}</div></div><div class="card"><div class="mu">Задолженность</div><div class="n ${dbt?'bad':''}">${money(dbt)}</div></div></div>
+<h2>Сегодняшние тренировки</h2>${tg.map(g=>`<div class="card row"><div><b>${esc(g.name)}</b><div class="mu">${g.t1}–${g.t2} · ${S.students.filter(s=>(s.gids||[]).includes(g.id)&&s.status=='active').length} спортсм.</div></div><button class="b" onclick="ui.gid='${g.id}';ui.date=today();go('att')">Посещаемость</button></div>`).join('')||'<div class="card mu">Сегодня тренировок нет. Дни и время задаются в группе.</div>'}
+<h2>Быстрые действия</h2><div class="g"><button class="b" onclick="sForm()">+ Спортсмен</button><button class="b" onclick="gForm()">+ Группа</button><button class="b" onclick="go('att')">Отметить</button><button class="b" onclick="pForm()">Оплата</button></div>
+${S.students.length?'':'<div class="card" style="margin-top:12px"><b>Начните работу</b><p class="mu">Создайте группу и добавьте спортсменов или загрузите тестовые данные.</p><button class="b s w" onclick="demo()">Загрузить тестовые данные</button></div>'}`}
+function groups(){return`<button class="b w" onclick="gForm()">+ Новая группа</button><div style="height:10px"></div>`+S.groups.map(g=>{const n=S.students.filter(s=>(s.gids||[]).includes(g.id)&&s.status!='archive').length;
+return`<div class="card ${g.demo?'demo':''}"><div class="row"><b>${esc(g.name)}</b><span class="tag">${g.status=='archive'?'архив':n+' чел.'}</span></div><div class="mu">${esc(g.age||'')} ${esc(g.sport||'')} · ${(g.days||[]).map(d=>DN[d]).join(', ')} ${g.t1}–${g.t2} · ${money(g.price)}${g.coach?' · '+esc(g.coach):''}</div>
+<div class="g" style="margin-top:8px"><button class="b s" onclick="gForm('${g.id}')">Изменить</button><button class="b s" onclick="ui.gid='${g.id}';go('att')">Журнал</button></div>
+<div class="g" style="margin-top:8px"><button class="b s" onclick="G('${g.id}').status=G('${g.id}').status=='archive'?'active':'archive';save();render()">${g.status=='archive'?'Восстановить':'В архив'}</button><button class="b s bad" onclick="ask('Удалить группу «${esc(g.name)}»? Отметки останутся в истории.',()=>{S.groups=S.groups.filter(x=>x.id!='${g.id}');S.students.forEach(s=>s.gids=(s.gids||[]).filter(x=>x!='${g.id}'))})">Удалить</button></div></div>`}).join('')||'<div class="card mu">Групп пока нет.</div>'}
+function students(){const q=ui.q.toLowerCase();const l=S.students.filter(s=>(ui.stab=='arc'?s.status=='archive':s.status!='archive')&&fio(s).toLowerCase().includes(q)).sort((a,b)=>fio(a).localeCompare(fio(b),'ru'));
+return`<div class="g"><button class="b" onclick="sForm()">+ Спортсмен</button><button class="b s" onclick="ui.stab=ui.stab=='arc'?'list':'arc';render()">${ui.stab=='arc'?'Активные':'Архив'}</button></div><div style="height:8px"></div>
+<input placeholder="Поиск по ФИО" value="${esc(ui.q)}" oninput="ui.q=this.value;render(1)" id="q">`+l.map(s=>{const p=attPct(s),d=debt(s);return`<div class="card ${s.demo?'demo':''}" onclick="card('${s.id}')"><div class="row"><b>${esc(fio(s))}</b><span class="tag ${d?'bad':'ok'}">${d?'долг '+money(d):'оплачено'}</span></div>
+<div class="mu">${sg(s).map(g=>esc(g.name)).join(', ')||'без группы'} · ${age(s.bd)?age(s.bd)+' лет':'возраст?'} · посещ. ${p==null?'—':p+'%'}${s.status=='paused'?' · приостановлен':''}${s.frozen?' · заморозка':''}</div></div>`}).join('')||'<div class="card mu">Никого не найдено.</div>'}
+function card(id){const s=ST(id),pays=S.pays.filter(p=>p.sid==id).sort((a,b)=>b.date.localeCompare(a.date));
+const ms=months(s).reverse().slice(0,12);const m=modal(`<h2 style="margin-top:0">${esc(fio(s))}</h2><div class="mu">${fd(s.bd)} ${age(s.bd)?'('+age(s.bd)+' лет)':''} ${s.sex||''}<br>Родитель: ${esc(s.pn||'—')} ${s.pp?`<a href="tel:${esc(s.pp)}">${esc(s.pp)}</a>`:''}<br>Начало: ${fd(s.start)} · Пробная: ${fd(s.trial)||'—'} · Источник: ${esc(s.src||'—')}</div>
+${s.feat?`<p>${esc(s.feat)}</p>`:''}${s.note?`<p><b>Заметки:</b> ${esc(s.note)}</p>`:''}
+<h2>Финансы · долг ${money(debt(s))}</h2>${ms.map(x=>{const d=due(s,x),p=paid(s,x);return`<div class="row mu"><span>${MN(x)}</span><span>${money(p)} / ${money(d)} <b class="${d-p>0?'bad':'ok'}">${d-p>0?'−'+money(d-p):p>d?'+'+money(p-d):'✓'}</b></span></div>`}).join('')}
+<h2>Платежи</h2>${pays.map(p=>`<div class="row mu" style="margin-bottom:6px"><span>${fd(p.date)} · ${MN(p.period)} · ${esc(p.method)}</span><span><b>${money(p.amount)}</b> <a onclick="pForm('', '${p.id}');this.closest('.m').remove()">ред.</a> <a class="bad" onclick="if(confirm('Удалить платёж?')){S.pays=S.pays.filter(x=>x.id!='${p.id}');log('Платёж удалён');save();this.closest('.m').remove();render()}">×</a></span></div>`).join('')||'<div class="mu">Платежей нет</div>'}
+<h2>История переходов</h2>${(s.hist||[]).map(h=>`<div class="mu">${fd(h.d)}: ${esc(h.from)} → ${esc(h.to)}</div>`).join('')||'<div class="mu">—</div>'}
+<div class="g" style="margin-top:12px"><button class="b" id="c1">Оплата</button><button class="b s" id="c2">Изменить</button><button class="b s" id="c3">${s.status=='archive'?'Восстановить':'В архив'}</button><button class="b s" id="c4">Закрыть</button></div>`);
+m.querySelector('#c1').onclick=()=>{m.remove();pForm(id)};m.querySelector('#c2').onclick=()=>{m.remove();sForm(id)};m.querySelector('#c3').onclick=()=>{s.status=s.status=='archive'?'active':'archive';log('Статус: '+fio(s));save();m.remove();render()};m.querySelector('#c4').onclick=()=>m.remove()}
+function att(){const gs=S.groups.filter(g=>g.status!='archive');if(!ui.gid||!G(ui.gid))ui.gid=gs[0]?.id||'';const g=G(ui.gid);
+if(!g)return'<div class="card mu">Сначала создайте группу.</div>';const l=S.students.filter(s=>(s.gids||[]).includes(g.id)&&s.status!='archive').sort((a,b)=>fio(a).localeCompare(fio(b),'ru'));
+const wd=new Date(ui.date+'T12:00').getDay(),cn=S.cancel[g.id+'|'+ui.date],sch=(g.days||[]).includes(wd);
+return`<select onchange="ui.gid=this.value;render()">${gs.map(x=>`<option value="${x.id}" ${x.id==g.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><input type="date" value="${ui.date}" onchange="ui.date=this.value;render()">
+<div class="mu" style="margin-bottom:8px">${DN[wd]} · ${sch?'по расписанию '+g.t1+'–'+g.t2:'вне расписания (можно отметить как доп. тренировку)'}</div>
+<div class="g"><button class="b" onclick="allP()">Все присутствуют</button><button class="b s" onclick="cnl()">${cn?'Вернуть тренировку':'Отменить тренировку'}</button></div>${cn?'<div class="card bad" style="margin-top:8px">Тренировка отменена — отметки отсутствия не создаются.</div>':''}
+<div style="height:8px"></div>`+(cn?'':l.map(s=>{const k=s.id+'|'+g.id+'|'+ui.date,r=S.att[k]||{s:0,c:''};return`<div class="card"><b>${esc(fio(s))}</b><div class="st">${AS.slice(1).map((a,i)=>`<button class="${r.s==i+1?a[0]:''}" onclick="mark('${k}',${i+1})">${a[1]}</button>`).join('')}</div>
+${r.s==2||r.s==3?`<input style="margin:8px 0 0" placeholder="Комментарий" value="${esc(r.c)}" onchange="S.att['${k}'].c=this.value;save()">`:''}</div>`}).join('')||'<div class="card mu">В группе нет спортсменов.</div>')}
+function mark(k,v){const r=S.att[k]||(S.att[k]={s:0,c:''});r.s=r.s==v?0:v;if(!r.s&&!r.c)delete S.att[k];save();render(1)}
+function allP(){const g=G(ui.gid);S.students.filter(s=>(s.gids||[]).includes(g.id)&&s.status!='archive').forEach(s=>{const k=s.id+'|'+g.id+'|'+ui.date;if(!S.att[k]||!S.att[k].s)S.att[k]={s:1,c:''}});save();render(1)}
+function cnl(){const k=ui.gid+'|'+ui.date;S.cancel[k]?delete S.cancel[k]:S.cancel[k]=1;save();render(1)}
+function pay(){const m=ui.month;let l=S.students.filter(s=>s.status!='archive').map(s=>({s,d:due(s,m),p:paid(s,m)})).filter(x=>x.d||x.p);if(ui.debt)l=l.filter(x=>x.d-x.p>0);const tp=l.reduce((a,x)=>a+x.p,0),td=l.reduce((a,x)=>a+Math.max(0,x.d-x.p),0);
+return`<input type="month" value="${m}" onchange="ui.month=this.value;render()"><div class="g"><button class="b ${ui.debt?'':'s'}" onclick="ui.debt=!ui.debt;render()">Не оплатили</button><button class="b" onclick="pForm()">+ Оплата</button></div>
+<div class="card row" style="margin-top:10px"><div><div class="mu">Получено</div><b class="ok">${money(tp)}</b></div><div><div class="mu">Долг</div><b class="bad">${money(td)}</b></div></div>`+
+l.map(x=>`<div class="card" onclick="card('${x.s.id}')"><div class="row"><b>${esc(fio(x.s))}</b><b class="${x.d-x.p>0?'bad':'ok'}">${money(Math.max(0,x.d-x.p))}</b></div><div class="mu">Абонемент ${money(x.d)} · оплачено ${money(x.p)}${x.p>x.d?' · переплата '+money(x.p-x.d):''}</div></div>`).join('')||'<div class="card mu">Нет данных за этот месяц.</div>'}
+function stats(){const act=S.students.filter(s=>s.status=='active');const gs=S.groups.filter(g=>g.status!='archive');const mm=[];let c=today().slice(0,7);for(let i=0;i<6;i++){mm.unshift(c);let[y,mo]=c.split('-').map(Number);mo--;if(!mo){mo=12;y--}c=y+'-'+String(mo).padStart(2,'0')}
+const rev=mm.map(x=>S.pays.filter(p=>p.date.slice(0,7)==x).reduce((a,p)=>a+p.amount,0)),mx=Math.max(1,...rev);
+const gp=gs.map(g=>{let p=0,t=0;for(const k in S.att){const a=k.split('|');if(a[1]!=g.id)continue;const v=S.att[k].s;if(!v||v==3)continue;t++;if(v!=2)p++}return{g,pc:t?Math.round(100*p/t):null,n:S.students.filter(s=>(s.gids||[]).includes(g.id)&&s.status!='archive').length,r:S.pays.filter(p=>S.students.find(s=>s.id==p.sid&&(s.gids||[]).includes(g.id))&&p.period==ui.month).reduce((a,p)=>a+p.amount,0)}});
+const miss=Object.values(S.att).filter(a=>a.s==2).length;const allp=gp.filter(x=>x.pc!=null);
+return`<div class="g"><div class="card"><div class="mu">Всего / активных</div><div class="n">${S.students.length} / ${act.length}</div></div><div class="card"><div class="mu">Пропусков</div><div class="n">${miss}</div></div></div>
+<div class="card"><div class="mu">Средняя посещаемость</div><div class="n">${allp.length?Math.round(allp.reduce((a,x)=>a+x.pc,0)/allp.length)+'%':'—'}</div></div>
+<h2>Поступления по месяцам</h2><div class="card">${mm.map((x,i)=>`<div class="row mu" style="margin:5px 0"><span style="width:90px">${MN(x).slice(0,3)} ${x.slice(2,4)}</span><div class="bar" style="flex:1"><i style="width:${Math.max(0,100*rev[i]/mx)}%"></i></div><span style="width:90px;text-align:right">${money(rev[i])}</span></div>`).join('')}</div>
+<h2>Группы · ${MN(ui.month)}</h2>${gp.map(x=>`<div class="card"><div class="row"><b>${esc(x.g.name)}</b><span class="mu">${x.n} чел. · ${money(x.r)}</span></div><div class="mu">Посещаемость ${x.pc==null?'—':x.pc+'%'}</div><div class="bar"><i style="width:${x.pc||0}%"></i></div></div>`).join('')}`}
+function more(){return`<h2 style="margin-top:0">Ещё</h2><button class="b w" onclick="tab='stats';render()">Статистика</button><div style="height:8px"></div><button class="b w s" onclick="cal()">Календарь на неделю</button>
+<h2>Данные</h2><div class="g"><button class="b s" onclick="csv('s')">CSV спортсмены</button><button class="b s" onclick="csv('a')">CSV посещаемость</button><button class="b s" onclick="csv('p')">CSV оплаты</button><button class="b s" onclick="bak()">Резервная копия</button></div>
+<label style="margin-top:8px">Восстановить из копии (.json)</label><input type="file" accept=".json" onchange="rest(this.files[0])">
+<h2>Настройки</h2><button class="b w s" onclick="sett()">Клуб, валюта, тема, PIN</button><div style="height:8px"></div>
+<div class="g"><button class="b s" onclick="demo()">Тестовые данные</button><button class="b s bad" onclick="ask('Удалить все тестовые данные?',()=>{S.groups=S.groups.filter(x=>!x.demo);S.students=S.students.filter(x=>!x.demo);const ids=new Set(S.students.map(s=>s.id));S.pays=S.pays.filter(p=>ids.has(p.sid));for(const k in S.att)if(!ids.has(k.split('|')[0]))delete S.att[k]})">Удалить тестовые</button></div>
+<h2>Журнал событий</h2>${S.log.slice(0,25).map(l=>`<div class="mu">${new Date(l.t).toLocaleString('ru-RU',{timeZone:TZ,dateStyle:'short',timeStyle:'short'})} · ${esc(l.m)}</div>`).join('')||'<div class="mu">Пусто</div>'}`}
+function cal(){const d0=new Date(today()+'T12:00');d0.setDate(d0.getDate()-((d0.getDay()+6)%7));let h='<h2 style="margin-top:0">Неделя</h2>';for(let i=0;i<7;i++){const d=new Date(d0);d.setDate(d.getDate()+i);const ds=d.toLocaleDateString('sv');
+const gs=S.groups.filter(g=>g.status!='archive'&&(g.days||[]).includes(d.getDay()));h+=`<div class="card"><b>${DN[d.getDay()]} ${fd(ds).slice(0,5)}</b>${gs.map(g=>`<div class="row mu"><span>${g.t1}–${g.t2} ${esc(g.name)}${S.cancel[g.id+'|'+ds]?' <b class="bad">(отменена)</b>':''}</span><a onclick="ui.gid='${g.id}';ui.date='${ds}';document.querySelector('.m').remove();go('att')">открыть</a></div>`).join('')||'<div class="mu">—</div>'}</div>`}modal(h)}
+function sett(){form('Настройки',[{k:'club',l:'Название клуба'},{k:'cur',l:'Валюта'},{k:'price',l:'Стоимость абонемента по умолчанию',t:'number'},{k:'theme',l:'Тема',t:'sel',o:[['auto','Авто'],['light','Светлая'],['dark','Тёмная']]},{k:'npin',l:'Новый PIN (пусто — без изменений, 0 — снять)'}],{...S,npin:''},async o=>{S.club=o.club||'РУСЬ';S.cur=o.cur||'₽';S.price=o.price;S.theme=o.theme;if(o.npin==='0')S.pin=null;else if(o.npin)S.pin=await hash(o.npin);save();theme()})}
+const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rt'+s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
+function csv(w){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';let r=[];if(w=='s'){r=[['ФИО','Дата рождения','Группы','Телефон родителя','Статус','Долг']];S.students.forEach(s=>r.push([fio(s),s.bd,sg(s).map(g=>g.name).join('; '),s.pp,s.status,debt(s)]))}
+if(w=='a'){r=[['Дата','Группа','Спортсмен','Статус','Комментарий']];Object.entries(S.att).forEach(([k,v])=>{const[a,b,c]=k.split('|');r.push([c,G(b)?.name,ST(a)?fio(ST(a)):'',['','Был','Нет','Ув.','Опоздал','Отработка'][v.s],v.c])})}
+if(w=='p'){r=[['Дата','Спортсмен','Месяц','Сумма','Способ','Комментарий']];S.pays.forEach(p=>r.push([p.date,ST(p.sid)?fio(ST(p.sid)):'',p.period,p.amount,p.method,p.comment]))}
+dl('rus-trainer-'+w+'.csv','\ufeff'+r.map(x=>x.map(q).join(';')).join('\n'),'text/csv')}
+function bak(){dl('rus-trainer-backup-'+today()+'.json',JSON.stringify(S),'application/json')}
+function rest(f){if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o.groups||!o.students)throw 0;ask('Заменить текущие данные копией? Текущие данные будут потеряны.',()=>{S={...S,...o};log('Восстановлено из копии')})}catch(e){alert('Файл не похож на резервную копию РУСЬ | TRAINER')}})}
+function demo(){const g=[['Дети 7–9','7–9 лет',[1,3],'17:00','18:00',3500],['Подростки 10–14','10–14 лет',[2,4],'18:30','20:00',4000],['Старшие 15+','15+',[1,3,5],'20:00','21:30',4500]].map(a=>({id:uid(),demo:true,name:'[тест] '+a[0],age:a[1],sport:'Кикбоксинг',days:a[2],t1:a[3],t2:a[4],price:a[5],status:'active'}));S.groups.push(...g);
+const N=['Иванов Пётр','Петров Артём','Сидоров Иван','Кузнецов Максим','Смирнов Данил','Попов Кирилл','Лебедев Егор','Новиков Илья','Морозов Тимур','Волков Роман','Соколов Назар','Орлов Глеб','Козлов Матвей','Егоров Саша','Павлов Лев','Беляев Ян','Фёдоров Марк','Зайцев Арсений'];const d=new Date(today()+'T12:00');const cur=today().slice(0,7);
+N.forEach((n,i)=>{const gi=i%3,[ln,fn]=n.split(' '),st=new Date(d);st.setMonth(st.getMonth()-3);const s={id:uid(),demo:true,ln,fn:fn+' [тест]',mn:'',bd:(2017-gi*3-(i%3))+'-0'+(1+i%9)+'-15',pn:'Родитель '+ln,pp:'',gids:[g[gi].id],start:st.toLocaleDateString('sv'),status:'active',disc:0};S.students.push(s);
+months(s).forEach((m,j)=>{const full=due(s,m);if(m<cur||i%4)S.pays.push({id:uid(),demo:true,sid:s.id,period:m,amount:i%5==0&&m==cur?full/2:full,date:m+'-05',method:'Перевод',comment:''})});
+for(let k=1;k<=10;k++){const x=new Date(d);x.setDate(x.getDate()-k);if(g[gi].days.includes(x.getDay()))S.att[s.id+'|'+g[gi].id+'|'+x.toLocaleDateString('sv')]={s:(i*k)%7==0?2:1,c:''}}});
+S.students.filter(s=>s.demo&&S.pays.some(p=>p.sid==s.id)==false);log('Загружены тестовые данные');save();render()}
+function theme(){document.documentElement.dataset.theme=S.theme=='auto'?'':S.theme;$('#hn').textContent=S.club+' | TRAINER'}
+const TABS=[['home','⌂','Главная'],['groups','◎','Группы'],['students','☻','Спортсмены'],['att','✓','Отметки'],['pay','₽','Оплаты'],['more','⋯','Ещё']];
+function go(t){tab=t;render()}
+function render(keep){theme();$('#hd').textContent=new Date().toLocaleDateString('ru-RU',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'});
+$('#nv').innerHTML=TABS.map(t=>`<button class="${(tab==t[0]||(tab=='stats'&&t[0]=='more'))?'on':''}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('');
+const f={home,groups,students,att,pay,more,stats}[tab];$('#v').innerHTML=(tab=='stats'?'<button class="b s" onclick="go(\'more\')">← Назад</button>':'')+f();
+if(keep&&tab=='students'){const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}window.scrollTo(0,keep?scrollY:0)}
+(async()=>{await load();
+if(S.pin){const m=modal('<h2 style="margin-top:0">Введите PIN</h2><input id="pn" type="password" inputmode="numeric"><button class="b w" id="ok">Войти</button>');m.onclick=null;m.querySelector('#ok').onclick=async()=>{if(await hash(m.querySelector('#pn').value)==S.pin)m.remove();else alert('Неверный PIN')}}
+render()})();
+</script><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="sync.js"></script><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
